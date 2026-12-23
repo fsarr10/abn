@@ -147,7 +147,7 @@ $$('[data-dlg]').forEach(b => b.onclick = () => $('#' + b.dataset.dlg).showModal
 
 /* carte de fan */
 const card = $('#card');
-$('#fname').addEventListener('input', e => { const v = e.target.value.trim() || 'Aminata'; $('#cname').textContent = v; if ($('#cthanks')) $('#cthanks').textContent = v; });
+$('#fname').addEventListener('input', e => $('#cname').textContent = e.target.value.trim() || 'Aminata');
 $$('[name=tier]').forEach(r => r.addEventListener('change', () => { card.dataset.tier = r.value; $('#ctier').textContent = r.value; }));
 if (!calm) {
   const cbox = $('#cardbox');
