@@ -149,7 +149,20 @@ $$('[data-dlg]').forEach(b => b.onclick = () => $('#' + b.dataset.dlg).showModal
 const card = $('#card');
 $('#fname').addEventListener('input', e => $('#cname').textContent = e.target.value.trim() || 'Aminata');
 $$('[name=tier]').forEach(r => r.addEventListener('change', () => { card.dataset.tier = r.value; $('#ctier').textContent = r.value; }));
-if (!calm) $('#cardbox').addEventListener('pointermove', e => { const b = card.parentNode.getBoundingClientRect(); card.style.setProperty('--ry', ((e.clientX - b.left) / b.width - .5) * 30 + 'deg'); card.style.setProperty('--rx', -((e.clientY - b.top) / b.height - .5) * 22 + 'deg'); });
+if (!calm) {
+  const cbox = $('#cardbox');
+  cbox.addEventListener('pointermove', e => {
+    const b = cbox.getBoundingClientRect(), px = (e.clientX - b.left) / b.width, py = (e.clientY - b.top) / b.height;
+    card.style.setProperty('--ry', (px - .5) * 30 + 'deg');
+    card.style.setProperty('--rx', -(py - .5) * 22 + 'deg');
+    card.style.setProperty('--mx', (px * 100).toFixed(1) + '%');
+    card.style.setProperty('--my', (py * 100).toFixed(1) + '%');
+  });
+  cbox.addEventListener('pointerleave', () => {
+    card.style.setProperty('--rx', '4deg'); card.style.setProperty('--ry', '-12deg');
+    card.style.setProperty('--mx', '30%'); card.style.setProperty('--my', '25%');
+  });
+}
 
 /* booking */
 const bv = i => $('#' + i).value.trim();
