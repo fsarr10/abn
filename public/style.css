@@ -148,24 +148,24 @@ fieldset input:checked+span::before{box-shadow:inset 0 0 0 5px #fff}fieldset inp
 .card .lg{position:absolute;right:18px;top:18px;width:82px;z-index:2;filter:drop-shadow(0 4px 12px rgb(0 0 0/.5))}
 .card .cnum{position:absolute;left:18px;top:18px;z-index:2;font-size:13px;font-weight:750;letter-spacing:.12em;font-variant-numeric:tabular-nums;padding:6px 12px;border-radius:99px;background:rgb(2 2 15/.62);color:#fff;border:1px solid rgb(255 255 255/.24);backdrop-filter:blur(6px)}
 .card[data-tier=Collector] .cnum{background:rgb(13 13 20/.82);color:#f6e27a;border-color:rgb(246 226 122/.55)}
-.fan-letter{margin-top:24px;width:min(100%,380px);padding:20px 22px;border-radius:16px;background:rgb(255 255 255/.04);border:1px solid rgb(255 255 255/.12);display:grid;gap:12px}
-.fan-letter p{margin:0;font-size:15px;line-height:1.55;color:#e4e2e6;font-style:italic}
-.fan-letter strong{color:#fff;font-style:normal}
-.fan-sign{display:flex;align-items:end;justify-content:space-between;gap:12px;color:#f4f4f2}
-.fan-sign svg{display:block;height:auto;max-width:190px;opacity:.95}
-.fan-sign span{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#9d9cb3;white-space:nowrap}
-.card div{position:absolute;inset:auto 0 0;z-index:2;padding:96px 24px 22px;display:flex;justify-content:space-between;align-items:end;gap:12px;background:linear-gradient(transparent,#02020f 76%)}
+.card .card-foot{position:absolute;inset:auto 0 0;z-index:2;padding:92px 22px 20px;display:grid;gap:12px;background:linear-gradient(transparent,#02020f 74%)}
+.card-thanks{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-bottom:10px;border-bottom:1px solid rgb(255 255 255/.18)}
+.card-thanks p{margin:0;font-size:13px;line-height:1.35;color:rgb(255 255 255/.88);font-style:italic}
+.card-thanks svg{flex:none;opacity:.92}
+.card-meta{display:flex;justify-content:space-between;align-items:end;gap:12px}
 .card b{font-size:34px;line-height:1;letter-spacing:-.03em;font-weight:750;overflow-wrap:anywhere}
-.card span{font-size:13px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;padding:6px 12px;border-radius:99px;background:rgb(255 255 255/.12);border:1px solid rgb(255 255 255/.22)}
+.card-meta span{font-size:13px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;padding:6px 12px;border-radius:99px;background:rgb(255 255 255/.12);border:1px solid rgb(255 255 255/.22)}
 .card[data-tier=Premium]{box-shadow:0 24px 60px rgb(213 64 31/.25),inset 0 0 0 1px rgb(213 64 31/.45)}
 .card[data-tier=Premium]::after{box-shadow:inset 0 0 0 1.5px rgb(213 64 31/.65)}
-.card[data-tier=Premium] div{background:linear-gradient(transparent,rgb(168 38 14/.86) 52%,var(--rouge) 100%)}
-.card[data-tier=Premium] span{background:rgb(2 2 15/.45);border-color:rgb(255 255 255/.32)}
+.card[data-tier=Premium] .card-foot{background:linear-gradient(transparent,rgb(168 38 14/.86) 48%,var(--rouge) 100%)}
+.card[data-tier=Premium] .card-meta span{background:rgb(2 2 15/.45);border-color:rgb(255 255 255/.32)}
 .card[data-tier=Collector]{background:#b6862c;box-shadow:0 26px 68px rgb(212 175 55/.34),inset 0 0 0 1px #f6e27a}
 .card[data-tier=Collector]::before{background:radial-gradient(circle at var(--mx,30%) var(--my,25%),rgb(255 244 185/.45),transparent 58%),linear-gradient(125deg,transparent 25%,rgb(246 226 122/.22) 48%,transparent 70%)}
 .card[data-tier=Collector]::after{box-shadow:inset 0 0 0 2px rgb(246 226 122/.85)}
-.card[data-tier=Collector] div{background:linear-gradient(transparent,rgb(168 124 28/.9) 46%,#dfba4c 74%,#f6e27a 100%);color:var(--encre)}
-.card[data-tier=Collector] span{background:var(--encre);color:#f6e27a;border-color:rgb(13 13 20/.4)}
+.card[data-tier=Collector] .card-foot{background:linear-gradient(transparent,rgb(168 124 28/.9) 44%,#dfba4c 72%,#f6e27a 100%);color:var(--encre)}
+.card[data-tier=Collector] .card-thanks{border-bottom-color:rgb(13 13 20/.2)}
+.card[data-tier=Collector] .card-thanks p{color:rgb(13 13 20/.88)}
+.card[data-tier=Collector] .card-meta span{background:var(--encre);color:#f6e27a;border-color:rgb(13 13 20/.4)}
 .book{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(36px,6vw,100px)}
 .book>div>p{margin:22px 0 32px;font-size:19px;max-width:40ch}.book form{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-content:start}.full{grid-column:1/-1}
 #berr{margin-top:12px;color:#a92b0c;min-height:1.5em}
