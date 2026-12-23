@@ -1,0 +1,8 @@
+{
+  "name": "alioune-abn-site",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=18" },
+  "scripts": { "dev": "node serve.mjs", "start": "node serve.mjs", "check": "sha256sum -c CHECKSUMS.txt" }
+}
