@@ -146,6 +146,8 @@ fieldset input:checked+span::before{box-shadow:inset 0 0 0 5px #fff}fieldset inp
 .card::before{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;background:radial-gradient(circle at var(--mx,30%) var(--my,25%),rgb(255 255 255/.22),transparent 58%);mix-blend-mode:screen;opacity:.75;transition:opacity .3s}
 .card::after{content:"";position:absolute;inset:0;z-index:3;border-radius:inherit;pointer-events:none;box-shadow:inset 0 0 0 1.5px rgb(255 255 255/.24)}.card>img:first-child{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 18%}
 .card .lg{position:absolute;right:18px;top:18px;width:82px;z-index:2;filter:drop-shadow(0 4px 12px rgb(0 0 0/.5))}
+.card .cnum{position:absolute;left:18px;top:18px;z-index:2;font-size:13px;font-weight:750;letter-spacing:.12em;font-variant-numeric:tabular-nums;padding:6px 12px;border-radius:99px;background:rgb(2 2 15/.62);color:#fff;border:1px solid rgb(255 255 255/.24);backdrop-filter:blur(6px)}
+.card[data-tier=Collector] .cnum{background:rgb(13 13 20/.82);color:#f6e27a;border-color:rgb(246 226 122/.55)}
 .card div{position:absolute;inset:auto 0 0;z-index:2;padding:96px 24px 22px;display:flex;justify-content:space-between;align-items:end;gap:12px;background:linear-gradient(transparent,#02020f 76%)}
 .card b{font-size:34px;line-height:1;letter-spacing:-.03em;font-weight:750;overflow-wrap:anywhere}
 .card span{font-size:13px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;padding:6px 12px;border-radius:99px;background:rgb(255 255 255/.12);border:1px solid rgb(255 255 255/.22)}
