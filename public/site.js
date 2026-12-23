@@ -63,10 +63,12 @@ if (!calm) setInterval(() => {
   slides[cur].classList.add('on'); cuts[cur].classList.add('on'); origin();
 }, 5200);
 
-/* ---------- Scroll ---------- */
+/* ---------- Scroll unifié (Hero + Parcours + Quote) à 60fps ---------- */
 const nav = $('#nav'), zones = $$('section[data-t],footer[data-t]'), heroTxt = $('.hero-txt');
 const q = $('#quote'); q.innerHTML = q.textContent.trim().split(' ').map(w => `<span>${w}</span>`).join(' '); const words = [...q.children];
-let hp = 0, hpT = 0, qk = 0, qkT = 0, sRaf = 0, sLast = 0;
+const pSec = $('#parcours'), pTrack = $('#ptrack'), pSlides = $$('#ptrack .p-slide'), pBtns = $$('#prail button'), pFill = $('#pfill');
+let hp = 0, hpT = 0, qk = 0, qkT = 0, pp = 0, ppT = 0, sRaf = 0, sLast = 0;
+
 function applyHero(p) {
   scene.style.setProperty('--z', calm ? 1 : 1 + p * p * 5);
   pin.style.setProperty('--v', clamp((p - .45) / .5));
@@ -75,53 +77,52 @@ function applyHero(p) {
   heroTxt.style.transform = calm ? '' : `translate3d(0,${(1 - op) * -18}px,0)`;
   heroTxt.style.visibility = op <= .01 ? 'hidden' : '';
 }
+function applyParcours(p) {
+  if (!pSec || !pTrack) return;
+  const maxX = Math.max(0, pTrack.scrollWidth - pTrack.parentElement.clientWidth);
+  pTrack.style.transform = `translate3d(${-p * maxX}px,0,0)`;
+  if (pFill) pFill.style.transform = `scaleX(${p})`;
+  const idx = Math.min(pSlides.length - 1, Math.round(p * (pSlides.length - 1)));
+  pSlides.forEach((s, i) => s.classList.toggle('on', i === idx));
+  pBtns.forEach((b, i) => b.classList.toggle('on', i === idx));
+}
 function applyQuote(k) { words.forEach((w, i) => w.classList.toggle('l', i < k * words.length + .01)); }
+
 function scrollStep(t) {
   const dt = Math.max(0, Math.min(.05, (t - sLast) / 1000 || .016)); sLast = t;
-  const f = calm ? 1 : 1 - Math.exp(-dt * 11);
-  hp += (hpT - hp) * f; qk += (qkT - qk) * f;
+  const f = calm ? 1 : 1 - Math.exp(-dt * 12);
+  hp += (hpT - hp) * f; pp += (ppT - pp) * f; qk += (qkT - qk) * f;
   if (Math.abs(hpT - hp) < .0004) hp = hpT;
+  if (Math.abs(ppT - pp) < .0004) pp = ppT;
   if (Math.abs(qkT - qk) < .001) qk = qkT;
-  applyHero(hp); applyQuote(qk);
-  sRaf = (hp !== hpT || qk !== qkT) ? requestAnimationFrame(scrollStep) : 0;
+  applyHero(hp); applyParcours(pp); applyQuote(qk);
+  sRaf = (hp !== hpT || pp !== ppT || qk !== qkT) ? requestAnimationFrame(scrollStep) : 0;
 }
 function onScroll() {
   const vh = innerHeight, hd = hero.offsetHeight - vh;
   hpT = hd > 0 ? clamp(scrollY / hd) : 0;
   let z0 = zones[0]; for (const z of zones) if (z.getBoundingClientRect().top <= 73) z0 = z;
   nav.dataset.t = z0.dataset.t; nav.classList.toggle('solid', !z0.matches('.hero'));
+  if (pSec) { const span = pSec.offsetHeight - vh; ppT = span > 0 ? clamp(-pSec.getBoundingClientRect().top / span) : 0; }
   const r = q.getBoundingClientRect();
   qkT = calm ? 1 : clamp((vh * .86 - r.top) / (vh * .5 + r.height * .4));
-  if (calm) { hp = hpT; qk = qkT; applyHero(hp); applyQuote(qk); return; }
+  if (calm) { hp = hpT; pp = ppT; qk = qkT; applyHero(hp); applyParcours(pp); applyQuote(qk); return; }
   if (!sRaf) { sLast = performance.now(); sRaf = requestAnimationFrame(scrollStep); }
 }
 addEventListener('scroll', onScroll, { passive: true }); addEventListener('resize', onScroll); onScroll();
 
-/* ---------- Parcours & Galerie ---------- */
-const steps = $$('#psteps .step'), stageImgs = $$('#pmedia img'), pidx = $('#pidx'), ptag = $('#ptag'), pbar = $('#pbar');
-let activeStep = 0;
-function setStep(i) {
-  activeStep = i;
-  steps.forEach((s, idx) => s.classList.toggle('on', idx === i));
-  stageImgs.forEach((img, idx) => img.classList.toggle('on', idx === i));
-  if (pidx) pidx.textContent = `0${i + 1} / 0${steps.length}`;
-  if (ptag) ptag.textContent = steps[i].dataset.tag || '';
-  if (pbar) pbar.style.transform = `scaleX(${(i + 1) / steps.length})`;
+if (pSec) {
+  pBtns.forEach(b => b.addEventListener('click', () => {
+    const i = +b.dataset.i, span = pSec.offsetHeight - innerHeight;
+    if (span > 0) scrollTo({ top: pSec.offsetTop + span * (i / (pSlides.length - 1)), behavior: calm ? 'auto' : 'smooth' });
+  }));
 }
-if (steps.length) {
-  const so = new IntersectionObserver(entries => {
-    let best = null;
-    for (const e of entries) if (e.isIntersecting && (!best || e.intersectionRatio > best.intersectionRatio)) best = e;
-    if (best) setStep(+best.target.dataset.i);
-  }, { rootMargin: '-32% 0px -38% 0px', threshold: [0.1, 0.35, 0.65] });
-  steps.forEach(s => {
-    so.observe(s);
-    s.addEventListener('click', e => {
-      if (e.target.closest('a')) return;
-      setStep(+s.dataset.i);
-      s.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'center' });
-    });
-  });
+/* Apparition fluide des sections au scroll (desktop + mobile) */
+if (!calm) {
+  const revs = $$('.band .lead, .tracks li, .about > *, .gigs > *, .fan > *, .book > *');
+  revs.forEach((el, i) => { el.classList.add('reveal'); if (el.matches('.tracks li')) el.style.transitionDelay = `${(i % 6) * 35}ms`; });
+  const ro = new IntersectionObserver(es => { for (const e of es) if (e.isIntersecting) { e.target.classList.add('vis'); ro.unobserve(e.target); } }, { rootMargin: '0px 0px -6% 0px', threshold: .05 });
+  revs.forEach(el => ro.observe(el));
 }
 
 /* menu */

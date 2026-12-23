@@ -47,7 +47,7 @@
     </div>
     <div class="hero-txt">
       <h2>Ça finira jamais</h2>
-      <p>Le nouveau single. 52 secondes à écouter tout de suite.</p>
+      <p>Le nouveau single. Écoute le teaser tout de suite.</p>
       <button class="big play" type="button" data-play><i class="ico"></i><span data-lab>Écouter le teaser</span></button>
     </div>
     <div class="veil"></div>
@@ -55,54 +55,64 @@
 </section>
 
 <!-- PARCOURS -->
-<section class="band night parcours" id="parcours" data-t="nuit">
-  <div class="parcours-head">
-    <h2 class="t">Parcours</h2>
-    <p>De Thiès aux plateaux de télévision et aux plateformes de streaming, cinq étapes clés.</p>
-  </div>
-  <div class="parcours-grid">
-    <div class="parcours-stage" aria-hidden="true">
-      <div class="stage-top">
-        <span class="stage-idx" id="pidx">01 / 05</span>
-        <b class="stage-tag" id="ptag">Thiès</b>
-      </div>
-      <div class="stage-media" id="pmedia">
-        <img class="on" src="img/p_stand.webp" alt="" loading="lazy">
-        <img src="img/p_hands.webp" alt="" loading="lazy">
-        <img src="img/p_reach.webp" alt="" loading="lazy">
-        <img src="img/n_sit.webp" alt="" loading="lazy">
-        <img src="img/n_close.webp" alt="" loading="lazy">
-      </div>
-      <div class="stage-bar"><i id="pbar"></i></div>
+<section class="parcours" id="parcours" data-t="nuit">
+  <div class="parcours-pin">
+    <div class="parcours-top">
+      <h2 class="t">Parcours</h2>
+      <nav class="parcours-rail" id="prail" aria-label="Étapes du parcours">
+        <button type="button" class="on" data-i="0">Thiès</button>
+        <button type="button" data-i="1">2016</button>
+        <button type="button" data-i="2">2017</button>
+        <button type="button" data-i="3">Marodi TV</button>
+        <button type="button" data-i="4">2026</button>
+        <i class="rail-fill" id="pfill" aria-hidden="true"></i>
+      </nav>
     </div>
-    <ol class="parcours-steps" id="psteps">
-      <li class="step on" data-i="0" data-tag="Thiès">
-        <span class="step-num">01</span>
-        <h3>Le premier musicien de la famille</h3>
-        <p>Alioune Ndiaye est né et a grandi à Thiès. Avant lui, personne dans la famille ne faisait de musique.</p>
-      </li>
-      <li class="step" data-i="1" data-tag="2016">
-        <span class="step-num">02</span>
-        <h3><b>2016</b>Sen Petit Palais</h3>
-        <p>Première compétition, première édition du concours de Thiès. Il la gagne.</p>
-      </li>
-      <li class="step" data-i="2" data-tag="2017">
-        <span class="step-num">03</span>
-        <h3><b>2017</b>Sen Petit Gallé</h3>
-        <p>Il va jusqu'en finale du plus grand concours musical du Sénégal. Les concerts, les émissions et les interviews suivent.</p>
-      </li>
-      <li class="step" data-i="3" data-tag="Marodi TV">
-        <span class="step-num">04</span>
-        <h3><b>Marodi TV</b>Doomou Bayy</h3>
-        <p>Il compose le générique de la série, puis celui de Sama Wurus, bientôt à l'écran.</p>
-      </li>
-      <li class="step" data-i="4" data-tag="2026">
-        <span class="step-num">05</span>
-        <h3><b>2026</b>Titulaire bi</h3>
-        <p>Son premier single personnel sort le 11 mai, avec un clip.</p>
-        <a class="pill line" href="https://youtu.be/mL1oQvZIdJc" target="_blank" rel="noopener">Voir le clip</a>
-      </li>
-    </ol>
+    <div class="parcours-viewport">
+      <ol class="parcours-track" id="ptrack">
+        <li class="p-slide on" data-i="0">
+          <div class="p-img"><img src="img/p_stand.webp" alt="Alioune ABN debout" loading="lazy"></div>
+          <div class="p-txt">
+            <span class="p-num">01 — Thiès</span>
+            <h3>Le premier musicien de la famille</h3>
+            <p>Alioune Ndiaye est né et a grandi à Thiès. Avant lui, personne dans la famille ne faisait de musique.</p>
+          </div>
+        </li>
+        <li class="p-slide" data-i="1">
+          <div class="p-img"><img src="img/p_hands.webp" alt="Alioune ABN en studio" loading="lazy"></div>
+          <div class="p-txt">
+            <span class="p-num">02</span>
+            <h3><b>2016</b>Sen Petit Palais</h3>
+            <p>Première compétition, première édition du concours de Thiès. Il la gagne.</p>
+          </div>
+        </li>
+        <li class="p-slide" data-i="2">
+          <div class="p-img"><img src="img/p_reach.webp" alt="Alioune ABN sur scène" loading="lazy"></div>
+          <div class="p-txt">
+            <span class="p-num">03</span>
+            <h3><b>2017</b>Sen Petit Gallé</h3>
+            <p>Il va jusqu'en finale du plus grand concours musical du Sénégal. Les concerts, les émissions et les interviews suivent.</p>
+          </div>
+        </li>
+        <li class="p-slide" data-i="3">
+          <div class="p-img"><img src="img/n_sit.webp" alt="Alioune ABN au clavier" loading="lazy"></div>
+          <div class="p-txt">
+            <span class="p-num">04</span>
+            <h3><b>Marodi TV</b>Doomou Bayy</h3>
+            <p>Il compose le générique de la série, puis celui de Sama Wurus, bientôt à l'écran.</p>
+          </div>
+        </li>
+        <li class="p-slide" data-i="4">
+          <div class="p-img"><img src="img/n_close.webp" alt="Alioune ABN, Titulaire bi" loading="lazy"></div>
+          <div class="p-txt">
+            <span class="p-num">05</span>
+            <h3><b>2026</b>Titulaire bi</h3>
+            <p>Son premier single personnel sort le 11 mai, avec un clip.</p>
+            <a class="pill line" href="https://youtu.be/mL1oQvZIdJc" target="_blank" rel="noopener">Voir le clip</a>
+          </div>
+        </li>
+      </ol>
+    </div>
   </div>
 </section>
 
