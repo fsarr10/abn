@@ -111,6 +111,7 @@ h1{display:block;top:calc(76px + 1.2vh);padding:0 var(--g);font-size:min(30.5vw,
 
 /* sections */
 .band{padding:clamp(72px,10vw,150px) max(var(--g),calc(50vw - 660px))}
+.about,.gigs,.fan,.book{content-visibility:auto;contain-intrinsic-size:1px 640px}
 .paper{background:var(--papier)}.night{background:var(--nuit);color:#fff}
 .t{font-size:clamp(42px,6vw,88px);font-weight:650;letter-spacing:-.04em;line-height:.96}
 .lead{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(28px,5vw,80px);align-items:center;margin-top:clamp(36px,5vw,72px)}

@@ -61,7 +61,7 @@ if (!gl && story) {
 var front;
 if (gl) {
   document.querySelector('#ropen').onclick = () => openPhoto(typeof front === 'function' ? front() : 0);
-  let dpr = Math.min(devicePixelRatio || 1, 1.75); gl.setPixelRatio(dpr); gl.toneMapping = THREE.ACESFilmicToneMapping; gl.toneMappingExposure = 1.05;
+  let dpr = Math.min(devicePixelRatio || 1, innerWidth < 768 ? 1.25 : 1.75); gl.setPixelRatio(dpr); gl.toneMapping = THREE.ACESFilmicToneMapping; gl.toneMappingExposure = 1.05;
   const sc = new THREE.Scene(), cam = new THREE.PerspectiveCamera(38, 1, .1, 160), NUIT = new THREE.Color('#05042e');
   sc.fog = new THREE.Fog(NUIT, 16, 46);
   /* lumières du shooting : clé chaude à gauche, contre rouge à droite, mur bleu */
