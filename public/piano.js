@@ -41,6 +41,7 @@ if (!gl && story) {
   document.querySelector('#rprev').onclick = () => { curIdx = (curIdx - 1 + n) % n; rotDeg = -(curIdx / n) * 360; };
   document.querySelector('#rnext').onclick = () => { curIdx = (curIdx + 1) % n; rotDeg = -(curIdx / n) * 360; };
   document.querySelector('#ropen').onclick = () => openPhoto(Math.round((((-rotDeg % 360) + 360) % 360) / 360 * n) % n);
+  let raf3d = 0, seen3d = false;
   const tick3d = t => {
     const dt = Math.min(.05, (t - lastT) / 1000 || .016); lastT = t;
     if (!drag && spin) rotDeg -= dt * 12;
@@ -50,9 +51,12 @@ if (!gl && story) {
       const act = new Set((notes.notes[f] || []).map(m => (m - 24) % 24));
       kbKeys.forEach((k, idx) => k.classList.toggle('on', act.has(idx)));
     }
-    requestAnimationFrame(tick3d);
+    raf3d = seen3d ? requestAnimationFrame(tick3d) : 0;
   };
-  requestAnimationFrame(tick3d);
+  new IntersectionObserver(e => {
+    seen3d = e[0].isIntersecting;
+    if (seen3d && !raf3d) { lastT = performance.now(); raf3d = requestAnimationFrame(tick3d); }
+  }, { rootMargin: '150px 0px', threshold: .01 }).observe(story);
 }
 var front;
 if (gl) {
@@ -153,7 +157,7 @@ if (gl) {
   function size() { const w = cv.clientWidth, h = cv.clientHeight; if (!w) return; gl.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); }
   new ResizeObserver(size).observe(cv); size(); gl.compile(sc, cam); ring.load();
   let raf = 0, slow = 0; const loop = t => { const d = t - last; if (d > 34 && d < 200) { if (++slow === 40 && dpr > 1) { dpr = 1; gl.setPixelRatio(1); size(); } } else if (slow > 0 && slow < 40) slow--; frame(t); raf = seen ? requestAnimationFrame(loop) : 0; };
-  const io = new IntersectionObserver(e => { seen = e[0].isIntersecting && !window.__still; if (seen && !raf) { last = performance.now(); raf = requestAnimationFrame(loop); } }, { rootMargin: '20% 0px' }); io.observe(story);
+  const io = new IntersectionObserver(e => { seen = e[0].isIntersecting && !window.__still; if (seen && !raf) { last = performance.now(); raf = requestAnimationFrame(loop); } }, { rootMargin: '150px 0px', threshold: .01 }); io.observe(story);
   window.__piano = (p, r = 0) => { P = p; const d = r - rot; rot = r; for (let i = 0; i < 25; i++) { draw(.03, 0); rot = r; } gl.render(sc, cam); return d; };
 
   /* pointeur : jouer les touches, tourner l'anneau, ouvrir une photo */

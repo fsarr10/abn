@@ -130,10 +130,11 @@ const burger = $('#burger'), menu = o => { document.body.classList.toggle('mo', 
 burger.addEventListener('click', () => menu(!document.body.classList.contains('mo')));
 $$('#menu a').forEach(a => a.addEventListener('click', () => menu(false))); addEventListener('keydown', e => { if (e.key === 'Escape') menu(false); });
 
-/* video du tournage */
+/* video du tournage : démarre dès qu'on approche, s'arrête dès qu'on quitte */
 const vid = $('#vid'), vb = $('#vbtn'); let want = !calm;
+if (vid) { vid.muted = true; vid.playsInline = true; }
 const vl = () => vb.textContent = vid.paused ? 'Lire la vidéo' : 'Mettre en pause'; vid.addEventListener('play', vl); vid.addEventListener('pause', vl); vl();
-const vo = new IntersectionObserver(e => { if (e[0].isIntersecting) { if (want) vid.play().catch(() => { }); } else vid.pause(); }, { threshold: .2 }); vo.observe(vid);
+const vo = new IntersectionObserver(e => { if (e[0].isIntersecting) { if (want) vid.play().catch(() => { }); } else vid.pause(); }, { rootMargin: '150px 0px', threshold: .05 }); vo.observe(vid);
 vb.addEventListener('click', () => { want = vid.paused; want ? vid.play().catch(() => { }) : vid.pause(); });
 
 /* galerie agrandie */
