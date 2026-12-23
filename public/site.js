@@ -156,7 +156,7 @@ const bv = i => $('#' + i).value.trim();
 function build() {
   const d = bv('bd'), l = ['Bonjour, je souhaite inviter Alioune ABN.', 'Nom : ' + bv('bn'), 'Demande : ' + bv('bt')];
   if (d) l.push('Date : ' + d.split('-').reverse().join('/')); if (bv('bc')) l.push('Ville : ' + bv('bc')); if (bv('bm')) l.push('', bv('bm'));
-  $('#bgo').href = 'https://wa.me/221770325020?text=' + encodeURIComponent(l.join('\n'));
+  $('#bgo').href = 'https://wa.me/221768467700?text=' + encodeURIComponent(l.join('\n'));
 }
 $('#bf').addEventListener('input', () => { build(); if (bv('bn')) $('#berr').textContent = ''; }); $('#bf').addEventListener('submit', e => { e.preventDefault(); $('#bgo').click(); }); build();
 $('#bgo').addEventListener('click', e => { if (!bv('bn')) { e.preventDefault(); $('#berr').textContent = 'Indique ton nom ou ta structure pour préparer le message.'; $('#bn').focus(); } });
