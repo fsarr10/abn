@@ -72,7 +72,7 @@
     <div class="parcours-viewport">
       <ol class="parcours-track" id="ptrack">
         <li class="p-slide on" data-i="0">
-          <div class="p-img"><img src="img/p_stand.webp" alt="Alioune ABN debout" loading="lazy"></div>
+          <div class="p-img"><img src="img/p_stand.webp" alt="Alioune ABN debout" loading="lazy" decoding="async"></div>
           <div class="p-txt">
             <span class="p-num">01 — Thiès</span>
             <h3>Le premier musicien de la famille</h3>
@@ -80,7 +80,7 @@
           </div>
         </li>
         <li class="p-slide" data-i="1">
-          <div class="p-img"><img src="img/p_hands.webp" alt="Alioune ABN en studio" loading="lazy"></div>
+          <div class="p-img"><img src="img/p_hands.webp" alt="Alioune ABN en studio" loading="lazy" decoding="async"></div>
           <div class="p-txt">
             <span class="p-num">02</span>
             <h3><b>2016</b>Sen Petit Palais</h3>
@@ -88,7 +88,7 @@
           </div>
         </li>
         <li class="p-slide" data-i="2">
-          <div class="p-img"><img src="img/p_reach.webp" alt="Alioune ABN sur scène" loading="lazy"></div>
+          <div class="p-img"><img src="img/p_reach.webp" alt="Alioune ABN sur scène" loading="lazy" decoding="async"></div>
           <div class="p-txt">
             <span class="p-num">03</span>
             <h3><b>2017</b>Sen Petit Gallé</h3>
@@ -96,7 +96,7 @@
           </div>
         </li>
         <li class="p-slide" data-i="3">
-          <div class="p-img"><img src="img/n_sit.webp" alt="Alioune ABN au clavier" loading="lazy"></div>
+          <div class="p-img"><img src="img/n_sit.webp" alt="Alioune ABN au clavier" loading="lazy" decoding="async"></div>
           <div class="p-txt">
             <span class="p-num">04</span>
             <h3><b>Marodi TV</b>Doomou Bayy</h3>
@@ -105,7 +105,7 @@
           </div>
         </li>
         <li class="p-slide" data-i="4">
-          <div class="p-img"><img src="img/p_pool1.webp" alt="Alioune ABN, shooting de Titulaire bi" loading="lazy"></div>
+          <div class="p-img"><img src="img/p_pool1.webp" alt="Alioune ABN, shooting de Titulaire bi" loading="lazy" decoding="async"></div>
           <div class="p-txt">
             <span class="p-num">05</span>
             <h3><b>2026</b>Titulaire bi</h3>
@@ -148,7 +148,7 @@
 <section class="band night shoot" data-t="nuit">
   <blockquote id="quote">Je rêve grand et je me donnerai toujours à fond pour réaliser mes rêves.</blockquote>
   <figure>
-    <video id="vid" src="media/tournage.mp4" poster="img/tournage.jpg" muted loop playsinline preload="metadata" width="464" height="832" aria-label="Alioune ABN chante au clavier pendant le tournage"></video>
+    <video id="vid" src="media/tournage.mp4" poster="img/tournage.jpg" muted loop playsinline preload="none" width="464" height="832" aria-label="Alioune ABN chante au clavier pendant le tournage"></video>
     <figcaption>Sur le tournage de « Ça finira jamais ».<button type="button" id="vbtn" class="txt">Mettre en pause</button></figcaption>
   </figure>
 </section>
@@ -215,9 +215,9 @@
   </div>
   <div class="cardbox" id="cardbox">
     <div class="card" id="card" data-tier="Supporter">
-      <img src="img/n_kiss.webp" alt="">
+      <img src="img/n_kiss.webp" alt="" loading="lazy" decoding="async">
       <span class="cnum" id="cnum">N° 0001</span>
-      <img class="lg" src="img/abn-blanc-train-couleur.svg" alt="Logo ABN">
+      <img class="lg" src="img/abn-blanc-train-couleur.svg" alt="Logo ABN" loading="lazy" decoding="async">
       <div class="card-foot">
         <div class="card-thanks">
           <p>« Merci du fond du cœur pour ton soutien. »</p>
@@ -284,9 +284,32 @@
 <dialog id="dl" class="doc"><h2>Mentions légales</h2><p>Site officiel d'Alioune ABN (Alioune Ndiaye), Thiès, Sénégal. Contact : aliouneabn2@gmail.com, +221 76 846 77 00.</p><p>À compléter avant la mise en ligne : responsable de publication, hébergeur et son adresse, crédits des photographes, conception du site.</p><button class="pill" type="button" data-close>Fermer</button></dialog>
 <dialog id="dp" class="doc"><h2>Confidentialité</h2><p>Ce site n'enregistre aucune donnée. Le formulaire de booking prépare un message que vous envoyez vous-même dans WhatsApp. Le nom saisi pour la carte de fan reste dans votre navigateur.</p><p>À compléter si le paiement, une liste d'e-mails ou des statistiques sont ajoutés.</p><button class="pill" type="button" data-close>Fermer</button></dialog>
 
-<audio id="au" src="media/ca-finira-jamais-teaser.mp3" preload="metadata" loop></audio>
-<script src="site.js"></script>
-<script src="vendor/three.min.js"></script>
-<script src="piano.js"></script>
+<audio id="au" src="media/ca-finira-jamais-teaser.mp3" preload="none" loop></audio>
+<script src="site.js" defer></script>
+<script>
+(() => {
+  let loaded = false;
+  const loadScript = src => new Promise((ok, ko) => {
+    const s = document.createElement('script');
+    s.src = src; s.async = false; s.onload = ok; s.onerror = ko;
+    document.body.appendChild(s);
+  });
+  const boot3D = () => {
+    if (loaded) return;
+    loaded = true;
+    loadScript('vendor/three.min.js').then(() => loadScript('piano.js')).catch(() => {});
+  };
+  const gal = document.getElementById('galerie');
+  if (gal && 'IntersectionObserver' in window) {
+    const io = new IntersectionObserver(es => {
+      if (es[0].isIntersecting) { io.disconnect(); boot3D(); }
+    }, { rootMargin: '700px 0px' });
+    io.observe(gal);
+  } else {
+    addEventListener('load', boot3D, { once: true });
+  }
+  document.querySelectorAll('a[href="#galerie"]').forEach(a => a.addEventListener('click', boot3D, { once: true }));
+})();
+</script>
 </body>
 </html>

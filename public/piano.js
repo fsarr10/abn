@@ -4,9 +4,10 @@
 {
 const story = document.querySelector('.ring-stage') || document.querySelector('.story'), cv = document.querySelector('#gl'), chs = [...document.querySelectorAll('.ch')];
 const N = 56, R = N / (2 * Math.PI), TAU = Math.PI * 2, IS_BLACK = [0, 1, 0, 1, 0, 0, 1, 0, 1, 0, 1, 0], WH = [0, 0, 1, 1, 2, 3, 3, 4, 4, 5, 5, 6];
+const lowMem = (navigator.deviceMemory && navigator.deviceMemory <= 4) || (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4) || innerWidth < 768;
 const ss = (a, b, x) => { x = clamp((x - a) / (b - a)); return x * x * (3 - 2 * x); }, mix = (a, b, t) => a + (b - a) * t;
 let gl;
-try { gl = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: true, powerPreference: 'high-performance' }); }
+try { gl = new THREE.WebGLRenderer({ canvas: cv, antialias: !lowMem, alpha: true, powerPreference: lowMem ? 'low-power' : 'high-performance' }); }
 catch (_) { try { gl = new THREE.WebGLRenderer({ canvas: cv, alpha: true }); } catch (e) { story.classList.add('nogl'); } }
 let ac; function tone(k) { try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); const f = 440 * 2 ** ((k + 24 - 69) / 12), t = ac.currentTime, g = ac.createGain(); g.connect(ac.destination); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.2, t + .006); g.gain.exponentialRampToValueAtTime(.0008, t + 1.8);
   [[1, .7], [2, .22], [3, .09], [4.01, .04]].forEach(([m, v]) => { const o = ac.createOscillator(), h = ac.createGain(); o.frequency.value = f * m; h.gain.value = v; o.connect(h).connect(g); o.start(t); o.stop(t + 1.9); }); } catch (e) { } }
@@ -61,13 +62,14 @@ if (!gl && story) {
 var front;
 if (gl) {
   document.querySelector('#ropen').onclick = () => openPhoto(typeof front === 'function' ? front() : 0);
-  let dpr = Math.min(devicePixelRatio || 1, innerWidth < 768 ? 1.25 : 1.75); gl.setPixelRatio(dpr); gl.toneMapping = THREE.ACESFilmicToneMapping; gl.toneMappingExposure = 1.05;
+  let dpr = lowMem ? 1 : Math.min(devicePixelRatio || 1, innerWidth < 768 ? 1.25 : 1.75); gl.setPixelRatio(dpr); gl.toneMapping = THREE.ACESFilmicToneMapping; gl.toneMappingExposure = 1.05;
+  cv.addEventListener('webglcontextlost', e => e.preventDefault(), false);
   const sc = new THREE.Scene(), cam = new THREE.PerspectiveCamera(38, 1, .1, 160), NUIT = new THREE.Color('#05042e');
   sc.fog = new THREE.Fog(NUIT, 16, 46);
   /* lumières du shooting : clé chaude à gauche, contre rouge à droite, mur bleu */
-  { const e = new THREE.Scene(), box = (c, k, w, h, x, y, z) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(c).multiplyScalar(k), side: 2 })); m.position.set(x, y, z); m.lookAt(0, 0, 0); e.add(m); };
+  { const e = new THREE.Scene(), disposables = [], box = (c, k, w, h, x, y, z) => { const g = new THREE.PlaneGeometry(w, h), mt = new THREE.MeshBasicMaterial({ color: new THREE.Color(c).multiplyScalar(k), side: 2 }); disposables.push(g, mt); const m = new THREE.Mesh(g, mt); m.position.set(x, y, z); m.lookAt(0, 0, 0); e.add(m); };
     e.background = new THREE.Color('#030318'); box('#fff1dc', 7, 7, 5, -9, 8, 5); box('#ff3a1c', 4, 3, 8, 12, 3, -3); box('#3a3cff', .9, 22, 3, 0, 9, -14); box('#dfe3ff', 1.5, 3, 12, 3, 12, -5);
-    const pm = new THREE.PMREMGenerator(gl); sc.environment = pm.fromScene(e, .03).texture; pm.dispose(); }
+    const pm = new THREE.PMREMGenerator(gl); sc.environment = pm.fromScene(e, .03).texture; pm.dispose(); disposables.forEach(d => d.dispose()); }
   const key = new THREE.DirectionalLight('#fff0dc', 1.7); key.position.set(-8, 14, 9); sc.add(key);
   const rim = new THREE.DirectionalLight('#ff3a1a', 1.5); rim.position.set(14, 5, -8); sc.add(rim);
 
@@ -95,8 +97,8 @@ if (gl) {
     g.setAttribute('aX', new THREE.InstancedBufferAttribute(new Float32Array(xs), 1)); g.setAttribute('aPress', pr); g.instanceCount = xs.length;
     const m = new THREE.Mesh(g, mat); m.frustumCulled = false; sc.add(m); return pr;
   }
-  const slab = (w, h, d, b, y) => { const s = new THREE.Shape(), a = w / 2 - b, c = h - b; s.moveTo(-a, b); s.lineTo(a, b); s.lineTo(a, c); s.lineTo(-a, c); const g = new THREE.ExtrudeGeometry(s, { depth: d - 2 * b, bevelEnabled: true, bevelSize: b, bevelThickness: b, bevelSegments: 3 }); g.translate(0, y, b); return g; };
-  const long = (h, d, y, z) => { const g = new THREE.BoxGeometry(N, h, d, 224, 1, 1); g.translate(0, y + h / 2, z + d / 2); return g; };
+  const slab = (w, h, d, b, y) => { const s = new THREE.Shape(), a = w / 2 - b, c = h - b; s.moveTo(-a, b); s.lineTo(a, b); s.lineTo(a, c); s.lineTo(-a, c); const g = new THREE.ExtrudeGeometry(s, { depth: d - 2 * b, bevelEnabled: true, bevelSize: b, bevelThickness: b, bevelSegments: lowMem ? 1 : 3 }); g.translate(0, y, b); return g; };
+  const long = (h, d, y, z) => { const g = new THREE.BoxGeometry(N, h, d, lowMem ? 96 : 224, 1, 1); g.translate(0, y + h / 2, z + d / 2); return g; };
   const wx = [], bx = [], KEY = []; /* KEY[k] = [noire ?, index] */
   for (let i = 0; i < N; i++) wx.push(i + .5 - N / 2);
   for (let k = 0; k < 96; k++) { const o = k / 12 | 0, p = k % 12, w = o * 7 + WH[p]; if (IS_BLACK[p]) { KEY.push([1, bx.length]); bx.push(w + 1 - N / 2 + [0, -.08, 0, .08, 0, 0, -.1, 0, 0, 0, .1][p]); } else KEY.push([0, w]); }
@@ -108,10 +110,10 @@ if (gl) {
   inst(long(2.1, 1.1, -.62, -1.35), [0], bend(new THREE.MeshStandardMaterial({ color: '#06060f', roughness: .25, envMapIntensity: .9 }), 0));
 
   /* photos dressées sur le bord intérieur du cercle */
-  const ring = new THREE.Group(); ring.position.z = -R; sc.add(ring); const n = PHOTOS.length, RP = R + 2.7, PW = TAU * RP / n * .9, PH = PW / .75, SEG = 14, cards = [];
+  const ring = new THREE.Group(); ring.position.z = -R; sc.add(ring); const n = PHOTOS.length, RP = R + 2.7, PW = TAU * RP / n * .9, PH = PW / .75, SEG = lowMem ? 8 : 14, cards = [];
   { const g = new THREE.PlaneGeometry(PW, PH, SEG, 1), a = g.attributes.position; for (let i = 0; i < a.count; i++) { const f = a.getX(i) / RP; a.setXYZ(i, RP * Math.sin(f), a.getY(i) + PH / 2, RP * Math.cos(f)); }
     const tl = new THREE.TextureLoader(); let loaded = 0;
-    const load = () => { if (loaded++) return; PHOTOS.forEach((p, i) => tl.load(`img/t_${p[0]}.webp`, t => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; cards[i].material.map = t; cards[i].material.color.set('#fff'); cards[i].material.needsUpdate = true; })); };
+    const load = () => { if (loaded++) return; PHOTOS.forEach((p, i) => tl.load(`img/t_${p[0]}.webp`, t => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = lowMem ? 1 : 8; t.generateMipmaps = !lowMem; t.minFilter = lowMem ? THREE.LinearFilter : THREE.LinearMipmapLinearFilter; cards[i].material.map = t; cards[i].material.color.set('#fff'); cards[i].material.needsUpdate = true; })); };
     PHOTOS.forEach((p, i) => { const m = new THREE.MeshBasicMaterial({ color: '#0a0a24', side: 2, toneMapped: false });
       m.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\ndiffuseColor.rgb *= gl_FrontFacing ? .96 : .3;'); };
       const c = new THREE.Mesh(g, m); c.rotation.y = i / n * TAU; c.position.y = 2.5; c.userData.i = i; ring.add(c); cards.push(c); });
@@ -155,9 +157,10 @@ if (gl) {
     camera(P); gl.render(sc, cam);
   }
   function size() { const w = cv.clientWidth, h = cv.clientHeight; if (!w) return; gl.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); }
-  new ResizeObserver(size).observe(cv); size(); gl.compile(sc, cam); ring.load();
-  let raf = 0, slow = 0; const loop = t => { const d = t - last; if (d > 34 && d < 200) { if (++slow === 40 && dpr > 1) { dpr = 1; gl.setPixelRatio(1); size(); } } else if (slow > 0 && slow < 40) slow--; frame(t); raf = seen ? requestAnimationFrame(loop) : 0; };
-  const io = new IntersectionObserver(e => { seen = e[0].isIntersecting && !window.__still; if (seen && !raf) { last = performance.now(); raf = requestAnimationFrame(loop); } }, { rootMargin: '150px 0px', threshold: .01 }); io.observe(story);
+  new ResizeObserver(size).observe(cv); size(); gl.compile(sc, cam);
+  let raf = 0, slow = 0; const loop = t => { if (document.hidden) { raf = 0; return; } const d = t - last; if (d > 34 && d < 200) { if (++slow === 40 && dpr > 1) { dpr = 1; gl.setPixelRatio(1); size(); } } else if (slow > 0 && slow < 40) slow--; frame(t); raf = seen ? requestAnimationFrame(loop) : 0; };
+  const io = new IntersectionObserver(e => { seen = e[0].isIntersecting && !window.__still; if (seen) { ring.load(); if (!raf && !document.hidden) { last = performance.now(); raf = requestAnimationFrame(loop); } } }, { rootMargin: '250px 0px', threshold: .01 }); io.observe(story);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && seen && !raf) { last = performance.now(); raf = requestAnimationFrame(loop); } });
   window.__piano = (p, r = 0) => { P = p; const d = r - rot; rot = r; for (let i = 0; i < 25; i++) { draw(.03, 0); rot = r; } gl.render(sc, cam); return d; };
 
   /* pointeur : jouer les touches, tourner l'anneau, ouvrir une photo */
